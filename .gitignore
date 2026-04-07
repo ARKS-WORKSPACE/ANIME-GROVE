@@ -24,3 +24,5 @@ TestResults.xml
 .env
 #node 
 node_modules/
+#video files
+.mp4
