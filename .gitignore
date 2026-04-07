@@ -26,3 +26,5 @@ TestResults.xml
 node_modules/
 #video files
 .mp4
+#JSON PACKAGES
+.json
