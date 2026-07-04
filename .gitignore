@@ -1,0 +1,9 @@
+# Secret files - never commit!
+.env
+
+# Dependencies
+node_modules/
+
+# Video files
+EPISODES_OF_ANIMES/
+*.mp4

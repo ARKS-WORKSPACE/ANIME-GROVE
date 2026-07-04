@@ -1,0 +1,2425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Anime Grove - Watch Anime Online</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <!-- ==========================================
+      CSS STYLESHEET SECTION
+      Handles the dark-mode aesthetics, responsive layouts,
+      custom webkit scrollbars, hover effects, and video modal stylings.
+    ========================================== -->
+  <style>
+    :root {
+      /* Dark Palette */
+      --bg-main: #14171a;
+      /* Deep dark background */
+      --bg-panel: #1e2226;
+      /* Slightly lighter for cards/sidebar */
+      --bg-panel-hover: #262a2f;
+      /* Hover state for panels */
+      --border-color: #2b3036;
+      /* Structural borders */
+      --primary: #3b82f6;
+      /*Standard Primary Blue */
+      --primary-hover: #2563eb;
+      --secondary: #f5c518;
+      /* IMDB Rating Yellow */
+      --text-main: #e2e8f0;
+      /* Crisp white/grey text */
+      --text-muted: #8b949e;
+      /* Secondary grey text */
+      --success: #10b981;
+      /* Green for 'Watching'/'Completed' */
+    }
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: "Roboto", sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      overflow-x: hidden;
+    }
+    /* Compact Functional Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--bg-main);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #3b424a;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #4a535c;
+    }
+    /* HEADER - Solid, Functional, Clean */
+    .header {
+      position: fixed;
+      top: 0;
+      width: 100%;
+      z-index: 1000;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.6rem 2rem;
+      background-color: #111315;
+      /* Even darker for top nav */
+      border-bottom: 1px solid var(--border-color);
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+    }
+    .logo {
+      font-size: 1.4rem;
+      font-weight: 900;
+      color: #fff;
+      letter-spacing: 0.5px;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      text-transform: uppercase;
+    }
+    .logo i {
+      color: var(--primary);
+      font-size: 1.6rem;
+    }
+    .nav-tabs {
+      display: flex;
+      gap: 1.5rem;
+    }
+    .nav-tab {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.95rem;
+      padding: 0.4rem;
+      transition: 0.2s;
+      border-bottom: 2px solid transparent;
+    }
+    .nav-tab:hover {
+      color: #fff;
+    }
+    .nav-tab.active {
+      color: #fff;
+      border-bottom: 2px solid var(--primary);
+    }
+    .search-bar {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+    }
+    .search-input {
+      background-color: var(--bg-main);
+      border: 1px solid var(--border-color);
+      padding: 0.5rem 1rem;
+      border-radius: 4px;
+      color: white;
+      width: 280px;
+      outline: none;
+      font-family: inherit;
+      font-size: 0.9rem;
+      transition: 0.2s;
+    }
+    .search-input:focus {
+      border-color: var(--primary);
+      background-color: #1a1e22;
+    }
+    .user-actions {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+    }
+    .user-actions i {
+      font-size: 1.2rem;
+      cursor: pointer;
+      color: var(--text-muted);
+      transition: 0.2s;
+    }
+    .user-actions i:hover {
+      color: #fff;
+    }
+    /* 3-COLUMN MAIN LAYOUT */
+    .main-container {
+      display: flex;
+      margin-top: 60px;
+      /* offset header */
+      min-height: calc(100vh - 60px);
+      max-width: 1600px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    /* ====== LEFT SIDEBAR ====== */
+    .sidebar-left {
+      width: 240px;
+      flex-shrink: 0;
+      background-color: var(--bg-panel);
+      border-right: 1px solid var(--border-color);
+      padding: 1.5rem 0.5rem;
+      position: sticky;
+      top: 60px;
+      height: calc(100vh - 60px);
+      overflow-y: auto;
+    }
+    .sidebar-section {
+      margin-bottom: 1.5rem;
+    }
+    .sidebar-title {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      font-weight: 700;
+      margin-bottom: 0.8rem;
+      padding-left: 1rem;
+      letter-spacing: 0.5px;
+    }
+    .sidebar-item {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      padding: 0.6rem 1rem;
+      color: var(--text-main);
+      text-decoration: none;
+      border-radius: 4px;
+      font-weight: 500;
+      font-size: 0.9rem;
+      transition: 0.1s;
+      margin-bottom: 0.1rem;
+      cursor: pointer;
+    }
+    .sidebar-item i {
+      width: 18px;
+      text-align: center;
+      color: var(--text-muted);
+    }
+    .sidebar-item:hover {
+      background-color: var(--bg-panel-hover);
+    }
+    .sidebar-item.active {
+      background-color: rgba(59, 130, 246, 0.1);
+      color: var(--primary);
+      border-left: 3px solid var(--primary);
+      border-radius: 0 4px 4px 0;
+    }
+    .sidebar-item.active i {
+      color: var(--primary);
+    }
+    /* ====== CENTER CONTENT ====== */
+    .content {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      background-color: var(--bg-main);
+    }
+    /* Banner Hero - Crossfade System */
+    .hero-section {
+      position: relative;
+      height: 350px;
+      background-color: #0d0f11;
+      border-bottom: 1px solid var(--border-color);
+      overflow: hidden;
+    }
+    /* Two bg layers that crossfade between each other */
+    .hero-bg-layer {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center 20%;
+      opacity: 0;
+      transition: opacity 1s ease-in-out;
+      will-change: opacity;
+    }
+    .hero-bg-layer.active {
+      opacity: 1;
+    }
+    /* Gradient overlay on top of the bg layers */
+    .hero-gradient {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background: linear-gradient(to top, var(--bg-main) 0%, rgba(20, 23, 26, 0.55) 100%);
+    }
+    /* Dot/progress indicators */
+    .hero-indicators {
+      position: absolute;
+      bottom: 12px;
+      right: 24px;
+      z-index: 3;
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .hero-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.35);
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .hero-dot.active {
+      background: var(--primary);
+      transform: scale(1.25);
+    }
+    .hero-overlay {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      z-index: 2;
+      padding: 2rem 3rem;
+      display: flex;
+      align-items: flex-end;
+      gap: 2rem;
+    }
+    .hero-poster {
+      width: 140px;
+      height: 200px;
+      background-size: cover;
+      background-position: center;
+      border-radius: 4px;
+      box-shadow: 0 0 15px rgba(0, 0, 0, 0.8);
+      border: 2px solid var(--border-color);
+      flex-shrink: 0;
+    }
+    .hero-details {
+      flex: 1;
+      margin-bottom: 0.5rem;
+    }
+    .hero-title {
+      font-size: 2.2rem;
+      font-weight: 900;
+      line-height: 1.1;
+      margin-bottom: 0.3rem;
+      color: #fff;
+      text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.8);
+    }
+    .hero-meta {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+      margin-bottom: 1rem;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: #cbd5e1;
+    }
+    .hero-rating {
+      background: var(--secondary);
+      color: #000;
+      padding: 2px 6px;
+      border-radius: 3px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .hero-description {
+      font-size: 0.95rem;
+      line-height: 1.5;
+      color: #94a3b8;
+      max-width: 90%;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .hero-buttons {
+      display: flex;
+      gap: 0.8rem;
+      margin-top: 1.5rem;
+    }
+    .btn {
+      padding: 0.6rem 1.2rem;
+      border: none;
+      border-radius: 4px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: 0.2s;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+    .btn-secondary {
+      background: #334155;
+      color: white;
+      border: 1px solid #475569;
+    }
+    .btn-secondary:hover {
+      background: #475569;
+    }
+    /* ANIME GRID - Simkl Flat Design */
+    .section {
+      padding: 2rem 3rem;
+      position: relative;
+      z-index: 10;
+    }
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: 1rem;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 0.5rem;
+    }
+    .section-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #fff;
+    }
+    .anime-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 1rem;
+    }
+    .anime-card {
+      background: var(--bg-panel);
+      border-radius: 4px;
+      cursor: pointer;
+      transition: 0.2s;
+      position: relative;
+      border: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+    }
+    .anime-card:hover {
+      border-color: #475569;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+      transform: translateY(-3px);
+    }
+    .anime-poster {
+      width: 100%;
+      height: 230px;
+      background-size: cover;
+      background-position: center;
+      border-radius: 3px 3px 0 0;
+      position: relative;
+    }
+    /* Advanced Hover Overlay for Poster */
+    .poster-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.85);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      opacity: 0;
+      transition: 0.2s;
+      padding: 1rem;
+      text-align: center;
+      border-radius: 3px 3px 0 0;
+    }
+    .anime-card:hover .poster-overlay {
+      opacity: 1;
+    }
+    .poster-overlay p {
+      color: #fff;
+      font-size: 0.75rem;
+      line-height: 1.4;
+      display: -webkit-box;
+      -webkit-line-clamp: 6;
+      line-clamp: 6;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .play-circle {
+      font-size: 2.5rem;
+      color: var(--primary);
+      transition: 0.2s;
+    }
+    .play-circle:hover {
+      transform: scale(1.1);
+      color: #fff;
+    }
+    /* Rating Badge Top Right */
+    .card-rating {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      background: rgba(0, 0, 0, 0.7);
+      color: var(--secondary);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 3px;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .anime-info {
+      padding: 0.6rem;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+    }
+    .anime-title {
+      font-weight: 700;
+      font-size: 0.85rem;
+      line-height: 1.3;
+      color: #fff;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      margin-bottom: 4px;
+    }
+    .anime-genres {
+      color: var(--text-muted);
+      font-size: 0.7rem;
+      font-weight: 500;
+    }
+    /* ====== RIGHT SIDEBAR ====== */
+    .sidebar-right {
+      width: 300px;
+      flex-shrink: 0;
+      background-color: var(--bg-panel);
+      border-left: 1px solid var(--border-color);
+      padding: 1.5rem;
+      position: sticky;
+      top: 60px;
+      height: calc(100vh - 60px);
+      overflow-y: auto;
+    }
+    .right-section-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 1rem;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 0.5rem;
+      text-transform: uppercase;
+    }
+    .popular-item {
+      display: flex;
+      gap: 0.8rem;
+      margin-bottom: 1rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border-color);
+      cursor: pointer;
+      transition: 0.1s;
+    }
+    .popular-item:hover .popular-info h4 {
+      color: var(--primary);
+    }
+    .popular-poster {
+      width: 45px;
+      height: 65px;
+      background-size: cover;
+      background-position: center;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+    .popular-info {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .popular-info h4 {
+      font-size: 0.85rem;
+      margin-bottom: 0.2rem;
+      font-weight: 600;
+      line-height: 1.2;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      color: var(--text-main);
+      transition: 0.2s;
+    }
+    .popular-rating {
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .watchlist-status {
+      color: var(--success);
+      font-size: 0.7rem;
+      font-weight: 700;
+      display: inline-block;
+      margin-top: 4px;
+    }
+    /* NATIVE VIDEO PLAYER */
+    #player {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border: none;
+      outline: none;
+      background: #000;
+    }
+    .now-playing-hud {
+      position: absolute;
+      top: 15px;
+      left: 15px;
+      background: rgba(0, 0, 0, 0.85);
+      padding: 8px 15px;
+      border-radius: 4px;
+      font-weight: 500;
+      font-size: 0.8rem;
+      color: white;
+      z-index: 10;
+      border-left: 3px solid var(--primary);
+    }
+    /* CINEMATIC MODAL PLAYER */
+    .video-modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.95);
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      backdrop-filter: blur(15px);
+    }
+    .video-modal-close {
+      position: absolute;
+      top: 30px;
+      right: 40px;
+      color: #fff;
+      font-size: 1.2rem;
+      cursor: pointer;
+      font-weight: 700;
+      transition: 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.1);
+      padding: 8px 16px;
+      border-radius: 30px;
+    }
+    .video-modal-close:hover {
+      color: var(--primary);
+      background: rgba(255, 255, 255, 0.2);
+      transform: scale(1.05);
+    }
+    .video-container {
+      width: 90%;
+      max-width: 1400px;
+      display: flex;
+      aspect-ratio: 16/7;
+      background: #000;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 0 50px rgba(0, 0, 0, 0.9);
+      border: 1px solid #333;
+    }
+    .video-player-wrapper {
+      flex: 1;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      background: #000;
+      justify-content: center;
+    }
+    #cinemaPlayer {
+      width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      outline: none;
+    }
+    .cinema-title {
+      position: absolute;
+      top: 15px;
+      left: 15px;
+      color: #fff;
+      font-size: 1.4rem;
+      font-weight: 900;
+      background: rgba(0, 0, 0, 0.7);
+      padding: 5px 15px;
+      border-radius: 4px;
+      pointer-events: none;
+      z-index: 10;
+    }
+    .episodes-sidebar {
+      width: 300px;
+      background: #111;
+      border-left: 1px solid #333;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+    .episodes-header {
+      padding: 15px;
+      font-weight: 900;
+      color: #fff;
+      border-bottom: 1px solid #333;
+      font-size: 1.2rem;
+      position: sticky;
+      top: 0;
+      background: #111;
+      z-index: 5;
+    }
+    .episode-item {
+      padding: 12px 15px;
+      border-bottom: 1px solid #222;
+      cursor: pointer;
+      color: #aaa;
+      transition: 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+    .episode-item:hover {
+      background: #222;
+      color: #fff;
+    }
+    .episode-item.active {
+      background: #1a2a40;
+      color: var(--primary);
+      border-left: 3px solid var(--primary);
+    }
+    .episode-item i {
+      font-size: 1.2rem;
+    }
+    /* ─── LOGIN MODAL ─────────────────────────────────────── */
+    .auth-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.85);
+      z-index: 20000;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      backdrop-filter: blur(10px);
+    }
+    .auth-box {
+      background: #1e2226;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      width: 360px;
+      padding: 2rem;
+      position: relative;
+    }
+    .auth-box h2 {
+      font-size: 1.4rem;
+      margin-bottom: 0.3rem;
+    }
+    .auth-box p {
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      margin-bottom: 1.5rem;
+    }
+    .auth-tabs {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+    }
+    .auth-tab {
+      flex: 1;
+      padding: 0.5rem;
+      border: 1px solid var(--border-color);
+      background: transparent;
+      color: var(--text-muted);
+      border-radius: 4px;
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 600;
+      transition: 0.2s;
+    }
+    .auth-tab.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .auth-field {
+      margin-bottom: 1rem;
+    }
+    .auth-field label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 0.3rem;
+    }
+    .auth-field input {
+      width: 100%;
+      padding: 0.6rem 0.8rem;
+      background: var(--bg-main);
+      border: 1px solid var(--border-color);
+      border-radius: 4px;
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.9rem;
+      outline: none;
+    }
+    .auth-field input:focus {
+      border-color: var(--primary);
+    }
+    .auth-submit {
+      width: 100%;
+      padding: 0.7rem;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      font-size: 1rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: 0.2s;
+      margin-top: 0.5rem;
+    }
+    .auth-submit:hover {
+      background: var(--primary-hover);
+    }
+    .auth-error {
+      color: #f87171;
+      font-size: 0.82rem;
+      margin-top: 0.5rem;
+      min-height: 1.2rem;
+    }
+    .auth-close {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1.2rem;
+      cursor: pointer;
+    }
+    .auth-close:hover {
+      color: #fff;
+    }
+    /* ─── USER BADGE ─────────────────────────────────────── */
+    .user-badge {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(59, 130, 246, 0.15);
+      border: 1px solid rgba(59, 130, 246, 0.4);
+      padding: 0.3rem 0.8rem;
+      border-radius: 20px;
+      cursor: pointer;
+      color: var(--primary);
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    .user-badge:hover {
+      background: rgba(59, 130, 246, 0.25);
+    }
+    /* ─── HISTORY ITEMS ─────────────────────────────────── */
+    .history-item {
+      display: flex;
+      gap: 0.7rem;
+      margin-bottom: 0.8rem;
+      padding-bottom: 0.8rem;
+      border-bottom: 1px solid var(--border-color);
+    }
+    .history-thumb {
+      width: 40px;
+      height: 58px;
+      background-size: cover;
+      background-position: center;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+    .history-info h5 {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-main);
+      line-height: 1.3;
+      margin-bottom: 2px;
+    }
+    .history-info span {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+    /* ─── ADMIN DASHBOARD & FEEDBACK ─────────────────────── */
+    #adminBtn,
+    #feedbackBtn {
+      display: none;
+    }
+    .admin-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.9);
+      z-index: 30000;
+      display: none;
+      justify-content: center;
+      align-items: center;
+      backdrop-filter: blur(10px);
+    }
+    .admin-container {
+      background: var(--bg-panel);
+      width: 800px;
+      height: 600px;
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border: 1px solid var(--border-color);
+    }
+    .admin-header {
+      padding: 1rem 2rem;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .admin-tabs {
+      display: flex;
+      background: #111;
+    }
+    .admin-tab {
+      padding: 1rem 2rem;
+      cursor: pointer;
+      color: var(--text-muted);
+      border-bottom: 3px solid transparent;
+      font-weight: 600;
+      border: none;
+      background: none;
+      font-size: 1rem;
+    }
+    .admin-tab.active {
+      color: #fff;
+      border-bottom: 3px solid var(--primary);
+    }
+    .admin-content {
+      flex: 1;
+      padding: 2rem;
+      overflow-y: auto;
+      display: none;
+    }
+    .admin-content.active {
+      display: block;
+    }
+    .admin-form-col {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    .admin-form-col input,
+    .admin-form-col textarea {
+      width: 100%;
+      padding: 0.6rem 0.8rem;
+      background: var(--bg-main);
+      border: 1px solid var(--border-color);
+      border-radius: 4px;
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.9rem;
+      outline: none;
+    }
+    .admin-table {
+      width: 100%;
+      border-collapse: collapse;
+      color: #ccc;
+      font-size: 0.85rem;
+    }
+    .admin-table th {
+      text-align: left;
+      padding: 10px;
+      border-bottom: 1px solid #444;
+      color: white;
+    }
+    .admin-table td {
+      padding: 10px;
+      border-bottom: 1px solid #222;
+    }
+    /* ─── ANIME RICH METADATA PANEL ─────────────────────────────── */
+    .detail-tabs {
+      display: flex;
+      gap: 0;
+      margin-top: 1.5rem;
+      border-bottom: 1px solid rgba(255,255,255,0.15);
+    }
+    .detail-tab-btn {
+      padding: 0.55rem 1.1rem;
+      background: none;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: #94a3b8;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      transition: 0.2s;
+    }
+    .detail-tab-btn:hover { color: #fff; }
+    .detail-tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
+    .detail-tab-panel { display: none; padding-top: 1rem; }
+    .detail-tab-panel.active { display: block; }
+    .meta-chip-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .meta-chip {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 20px;
+      padding: 0.3rem 0.75rem;
+      font-size: 0.78rem;
+      color: #e2e8f0;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .meta-chip .chip-label { color: var(--text-muted); font-size: 0.7rem; }
+    .meta-chip .chip-star { color: var(--secondary); font-size: 0.7rem; }
+    .tracklist-row {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 0.55rem 0.75rem;
+      border-radius: 6px;
+      transition: background 0.15s;
+    }
+    .tracklist-row:hover { background: rgba(255,255,255,0.06); }
+    .track-num {
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      width: 20px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+    .track-info { flex: 1; }
+    .track-name { font-weight: 700; font-size: 0.88rem; color: #fff; }
+    .track-artist { font-size: 0.75rem; color: var(--text-muted); margin-top: 1px; }
+    .track-meta {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 2px;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+    .track-rating { color: var(--secondary); font-weight: 700; }
+    .no-data-msg {
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      padding: 0.5rem 0;
+      font-style: italic;
+    }
+    /* ─── MUSIC LIBRARY ───────────────────────────────── */
+    .music-album-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+      gap: 1.25rem;
+    }
+    .music-album-card {
+      background: var(--bg-panel);
+      border-radius: 6px;
+      overflow: hidden;
+      cursor: pointer;
+      border: 1px solid var(--border-color);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .music-album-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+      border-color: var(--primary);
+    }
+    .music-album-cover {
+      width: 100%;
+      aspect-ratio: 2/3;
+      background-size: cover;
+      background-position: center;
+      position: relative;
+    }
+    .music-album-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(0,0,0,0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+    .music-album-card:hover .music-album-overlay { opacity: 1; }
+    .music-album-info { padding: 0.7rem; }
+    .music-album-title {
+      font-size: 0.83rem;
+      font-weight: 700;
+      color: #fff;
+      line-height: 1.2;
+      margin-bottom: 0.25rem;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .music-album-meta { font-size: 0.7rem; color: var(--text-muted); }
+    /* Album Detail */
+    .music-detail-header {
+      position: relative;
+      height: 260px;
+      background-size: cover;
+      background-position: center top;
+      border-radius: 8px;
+      overflow: hidden;
+      margin-bottom: 1.5rem;
+    }
+    .music-detail-gradient {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to right, rgba(10,12,14,0.95) 40%, rgba(10,12,14,0.4) 100%);
+      display: flex;
+      align-items: flex-end;
+      padding: 2rem;
+      gap: 1.5rem;
+    }
+    .music-detail-poster {
+      width: 110px;
+      aspect-ratio: 2/3;
+      background-size: cover;
+      background-position: center;
+      border-radius: 6px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.8);
+      flex-shrink: 0;
+    }
+    .music-detail-info { flex: 1; }
+    .music-detail-anime-title { font-size: 1.9rem; font-weight: 900; color: #fff; margin-bottom: 0.25rem; }
+    .music-detail-subtitle { font-size: 0.82rem; color: var(--text-muted); }
+    /* Mini Audio Player */
+    .mini-player {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: rgba(16, 19, 22, 0.97);
+      backdrop-filter: blur(20px);
+      border-top: 1px solid var(--border-color);
+      padding: 0.6rem 2rem;
+      display: none;
+      align-items: center;
+      gap: 1.5rem;
+      z-index: 6000;
+    }
+    .mini-player.active { display: flex; }
+    .mini-player-art {
+      width: 46px; height: 46px;
+      background-size: cover;
+      background-position: center;
+      border-radius: 4px;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.5);
+    }
+    .mini-player-info { flex: 1; min-width: 0; }
+    .mini-player-track {
+      font-size: 0.88rem; font-weight: 700;
+      color: #fff;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .mini-player-artist { font-size: 0.73rem; color: var(--text-muted); }
+    .mini-play-btn {
+      width: 38px; height: 38px;
+      border-radius: 50%;
+      background: var(--primary);
+      border: none; color: #fff; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.95rem;
+      transition: 0.2s;
+      flex-shrink: 0;
+    }
+    .mini-play-btn:hover { background: var(--primary-hover); transform: scale(1.05); }
+    .mini-progress-wrap {
+      flex: 1; display: flex; align-items: center; gap: 0.6rem;
+    }
+    .mini-time { font-size: 0.7rem; color: var(--text-muted); white-space: nowrap; }
+    .mini-progress {
+      flex: 1; -webkit-appearance: none;
+      height: 3px; border-radius: 2px;
+      background: #333; cursor: pointer; outline: none;
+    }
+    .mini-progress::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 12px; height: 12px;
+      border-radius: 50%; background: var(--primary);
+    }
+    .mini-close-btn {
+      background: none; border: none;
+      color: var(--text-muted); cursor: pointer;
+      font-size: 1rem; transition: 0.2s; flex-shrink: 0;
+    }
+    .mini-close-btn:hover { color: #fff; }
+    .tracklist-row.playing { background: rgba(59,130,246,0.12); border-left: 2px solid var(--primary); }
+  </style>
+</head>
+<body>
+  <!-- ==========================================
+      HEADER NAV BAR
+      Provides the branding logo, main top-level navigation tabs (Anime, Movies, TV),
+      search bar functionality, and user login/action buttons.
+    ========================================== -->
+  <!-- FLAT HEADER -->
+  <header class="header">
+    <div class="logo"><i class="fas fa-play"></i> ANIMEGROVE</div>
+    <nav class="nav-tabs">
+      <a href="#" class="nav-tab active" onclick="loadAnime()">Anime</a>
+      <a href="#" class="nav-tab" onclick="loadAnime('Movies')">Movies</a>
+      <a href="#" class="nav-tab" onclick="loadAnime('TV Shows')">TV Shows</a>
+      <a href="#" class="nav-tab" onclick="loadMusicSection()" style="color:var(--primary);"><i class="fas fa-music"></i> Music</a>
+    </nav>
+    <div class="search-bar">
+      <input type="text" class="search-input" placeholder="Search anime, movies..." />
+      <div class="user-actions">
+        <i class="fas fa-bell"></i>
+        <div id="authBtn" class="user-badge" onclick="openAuthModal()">
+          <i class="fas fa-user-circle"></i>
+          <span id="authBtnLabel">Login</span>
+        </div>
+        <button id="adminBtn" class="btn btn-primary" style="display:none;padding:0.3rem 0.8rem;font-size:0.8rem;"
+          onclick="openAdminModal()">Admin</button>
+        <button id="feedbackBtn" class="btn btn-secondary" style="display:none;padding:0.3rem 0.8rem;font-size:0.8rem;"
+          onclick="openFeedbackModal()">Feedback</button>
+        <button id="logoutBtn" class="btn btn-secondary" style="display:none;padding:0.3rem 0.8rem;font-size:0.8rem;"
+          onclick="logout()">Logout</button>
+      </div>
+    </div>
+  </header>
+  <div class="main-container">
+    <!-- 1. LEFT SIDEBAR -->
+    <aside class="sidebar-left">
+      <div class="sidebar-section">
+        <h3 class="sidebar-title">Discover</h3>
+        <a class="sidebar-item active"><i class="fas fa-compass"></i> Overview</a>
+        <a class="sidebar-item"><i class="fas fa-fire"></i> Trending</a>
+        <a class="sidebar-item"><i class="fas fa-star"></i> Top Rated</a>
+      </div>
+      <div class="sidebar-section">
+        <h3 class="sidebar-title">Your Lists</h3>
+        <a class="sidebar-item"><i class="fas fa-check"></i> Completed</a>
+        <a class="sidebar-item"><i class="fas fa-play-circle"></i> Watching</a>
+        <a class="sidebar-item"><i class="fas fa-bookmark"></i> Plan to Watch</a>
+      </div>
+      <div class="sidebar-section">
+        <h3 class="sidebar-title">Profile</h3>
+        <a class="sidebar-item"><i class="fas fa-chart-bar"></i> Stats</a>
+        <a class="sidebar-item"><i class="fas fa-cog"></i> Settings</a>
+      </div>
+    </aside>
+    <!-- ==========================================
+        CENTER CONTENT & HERO BANNER
+        This column is the primary focus area. It contains the crossfading Hero Banner
+        and the dynamically populated Anime Grid.
+      ========================================== -->
+    <!-- 2. MAIN CENTER CONTENT -->
+    <main class="content">
+      <!-- SIMKL STYLE BANNER HERO -->
+      <!-- Two bg layers for crossfade; overlay content is z-index 2+ -->
+      <div class="hero-section" id="heroSection">
+        <div class="hero-bg-layer" id="heroBgA"></div>
+        <div class="hero-bg-layer" id="heroBgB"></div>
+        <div class="hero-gradient"></div>
+        <div class="hero-indicators" id="heroIndicators"></div>
+      </div>
+      <section class="section" id="mainAnimeSection">
+        <div class="section-header">
+          <h2 class="section-title" id="mainSectionTitle">Popular Anime</h2>
+          <span style="font-size: 0.8rem; color: var(--primary); cursor: pointer; font-weight: 600;">View All <i
+              class="fas fa-chevron-right" style="font-size: 0.6rem;"></i></span>
+        </div>
+        <div class="anime-grid" id="animeGrid"></div>
+      </section>
+      <!-- ── MUSIC LIBRARY SECTION ── -->
+      <section class="section" id="musicLibrarySection" style="display:none;">
+        <div class="section-header">
+          <h2 class="section-title"><i class="fas fa-music" style="color:var(--primary);"></i> Music Library</h2>
+          <span id="musicBackBtn" style="display:none; font-size:0.82rem; color:var(--primary); cursor:pointer; font-weight:600;" onclick="closeMusicAlbum()">
+            <i class="fas fa-arrow-left"></i> All Albums
+          </span>
+        </div>
+        <!-- Album Grid -->
+        <div id="musicAlbumGrid" class="music-album-grid"></div>
+        <!-- Album Detail -->
+        <div id="musicAlbumDetail" style="display:none;">
+          <div class="music-detail-header" id="musicDetailBanner">
+            <div class="music-detail-gradient">
+              <div class="music-detail-poster" id="musicDetailPoster"></div>
+              <div class="music-detail-info">
+                <div class="music-detail-anime-title" id="musicDetailTitle"></div>
+                <div class="music-detail-subtitle" id="musicDetailSubtitle"></div>
+              </div>
+            </div>
+          </div>
+          <div id="musicDetailTracklist"></div>
+        </div>
+      </section>
+    </main>
+    <!-- ── MINI AUDIO PLAYER (fixed bottom bar) ── -->
+    <div id="miniPlayer" class="mini-player">
+      <div class="mini-player-art" id="miniPlayerArt"></div>
+      <div class="mini-player-info">
+        <div class="mini-player-track" id="miniPlayerTrack"></div>
+        <div class="mini-player-artist" id="miniPlayerArtist"></div>
+      </div>
+      <button class="mini-play-btn" onclick="toggleMiniPlay()" id="miniPlayBtn"><i class="fas fa-pause" id="miniPlayIcon"></i></button>
+      <div class="mini-progress-wrap">
+        <span class="mini-time" id="miniTimeElapsed">0:00</span>
+        <input type="range" class="mini-progress" id="miniProgress" value="0" max="100" oninput="seekAudio(this.value)">
+        <span class="mini-time" id="miniTimeDuration">0:00</span>
+      </div>
+      <button class="mini-close-btn" onclick="closeMiniPlayer()"><i class="fas fa-times"></i></button>
+      <audio id="miniAudio"></audio>
+    </div>
+    <!-- 3. RIGHT SIDEBAR -->
+    <aside class="sidebar-right">
+      <div class="sidebar-section">
+        <h3 class="right-section-title">Highest Rated</h3>
+        <div id="popularList"></div>
+      </div>
+      <div class="sidebar-section" style="margin-top: 2rem;">
+        <h3 class="right-section-title">Your Watchlist</h3>
+        <div id="watchlistList"></div>
+      </div>
+      <div class="sidebar-section" style="margin-top: 2rem;" id="historySection" style="display:none">
+        <h3 class="right-section-title">Watch History</h3>
+        <div id="historyList">
+          <p style="color:var(--text-muted);font-size:0.8rem;">Login to see history.</p>
+        </div>
+      </div>
+    </aside>
+  </div>
+  <!-- CINEMATIC VIDEO PLAYER MODAL WITH EPISODES -->
+  <div id="videoModal" class="video-modal" style="display: none;">
+    <div class="video-modal-close" onclick="closePlayer()"><i class="fas fa-times"></i> Close</div>
+    <div class="video-container">
+      <div class="video-player-wrapper">
+        <div id="animeDetailsView"
+          style="display:flex; flex-direction:column; justify-content:flex-end; color:white; height:100%; width:100%; background-size:cover; background-position:top; position:relative;">
+          <div
+            style="position:absolute; inset:0; background:linear-gradient(to bottom, rgba(0,0,0,0.1) 0%, rgba(0,0,0,0.9) 70%, rgba(0,0,0,1) 100%);">
+          </div>
+          <div
+            style="z-index:1; padding:3rem; display:flex; gap:2.5rem; text-align:left; align-items:flex-end; width:100%;">
+            <img id="detailPoster" src=""
+              style="width:220px; border-radius:8px; box-shadow:0 0 20px rgba(0,0,0,0.9);" />
+            <div style="padding-bottom:1rem;">
+              <h2 id="detailTitle"
+                style="font-size:3.5rem; font-weight:900; margin-bottom:0.5rem; color:white; text-shadow: 2px 2px 8px rgba(0,0,0,0.8);">
+              </h2>
+              <div id="detailMeta"
+                style="font-size:1.1rem; color:var(--primary); margin-bottom:1rem; font-weight:700; text-shadow: 1px 1px 4px rgba(0,0,0,0.8);">
+              </div>
+              <p id="detailDesc"
+                style="font-size:1rem; line-height:1.6; color:#e2e8f0; max-width:700px; text-shadow: 1px 1px 4px rgba(0,0,0,0.8);">
+              </p>
+              <div style="display:flex; gap:1rem; align-items:center; flex-wrap:wrap;">
+                <button id="startWatchingBtn" class="btn btn-primary"
+                  style="margin-top:2rem; font-size:1.3rem; padding:0.8rem 3rem; border-radius:30px; box-shadow:0 10px 20px rgba(0,0,0,0.5);"><i
+                    class="fas fa-play"></i> Watch Episode 1</button>
+                <div id="userRatingStars" style="margin-top:2rem; display:none; align-items:center; gap:5px; background:rgba(0,0,0,0.5); padding:10px 20px; border-radius:30px;">
+                </div>
+              </div>
+              <!-- ── RICH METADATA TABS ── -->
+              <div id="detailMetaTabs" style="margin-top:1rem; max-width:700px;">
+                <div class="detail-tabs">
+                  <button class="detail-tab-btn active" onclick="switchDetailTab('tab-synopsis', this)">Synopsis</button>
+                  <button class="detail-tab-btn" onclick="switchDetailTab('tab-characters', this)"><i class="fas fa-users" style="font-size:0.75rem;"></i> Characters</button>
+                  <button class="detail-tab-btn" onclick="switchDetailTab('tab-studios', this)"><i class="fas fa-building" style="font-size:0.75rem;"></i> Studios</button>
+                  <button class="detail-tab-btn" onclick="switchDetailTab('tab-soundtrack', this)"><i class="fas fa-music" style="font-size:0.75rem;"></i> Soundtrack</button>
+                </div>
+                <div id="tab-synopsis" class="detail-tab-panel active">
+                  <p id="detailDescTab" style="font-size:0.9rem; line-height:1.6; color:#e2e8f0;"></p>
+                </div>
+                <div id="tab-characters" class="detail-tab-panel">
+                  <div id="detailChars" class="meta-chip-grid"><span class="no-data-msg">Loading...</span></div>
+                </div>
+                <div id="tab-studios" class="detail-tab-panel">
+                  <div id="detailStudios" class="meta-chip-grid"><span class="no-data-msg">Loading...</span></div>
+                  <div id="detailCreators" class="meta-chip-grid" style="margin-top:0.75rem;"></div>
+                </div>
+                <div id="tab-soundtrack" class="detail-tab-panel">
+                  <div id="detailSongs"><span class="no-data-msg">Loading...</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div id="actualVideoPlayer"
+          style="display:none; width:100%; height:100%; flex-direction:column; justify-content:center; position:relative; background:#000;">
+          <div class="cinema-title" id="cinemaTitle"></div>
+          <video id="cinemaPlayer" controls preload="auto" style="width:100%; max-height:100%; outline:none;">
+            <source id="cinemaSource" src="" type="video/mp4">
+            Your browser does not support the video tag.
+          </video>
+        </div>
+      </div>
+      <div class="episodes-sidebar">
+        <div class="episodes-header" id="episodeSidebarHeader">Episodes</div>
+        <div id="episodesList"></div>
+      </div>
+    </div>
+  </div>
+  <!-- ─── LOGIN / REGISTER MODAL ─────────────────────────── -->
+  <div id="authModal" class="auth-modal" style="display:none;">
+    <div class="auth-box">
+      <button class="auth-close" onclick="closeAuthModal()"><i class="fas fa-times"></i></button>
+      <h2>Welcome to <span style="color:var(--primary)">AnimeGrove</span></h2>
+      <p>Login or create an account to track your watch history.</p>
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="loginTab" onclick="switchAuthTab('login')">Login</button>
+        <button class="auth-tab" id="registerTab" onclick="switchAuthTab('register')">Register</button>
+      </div>
+      <div class="auth-field">
+        <label>Username</label>
+        <input type="text" id="authUsername" placeholder="e.g. demo" />
+      </div>
+      <div class="auth-field">
+        <label>Password</label>
+        <input type="password" id="authPassword" placeholder="Password"
+          onkeydown="if(event.key==='Enter') submitAuth()" />
+      </div>
+      <div class="auth-error" id="authError"></div>
+      <button class="auth-submit" onclick="submitAuth()" id="authSubmitBtn">Login</button>
+    </div>
+  </div>
+  <!-- ─── FEEDBACK MODAL ─────────────────────────── -->
+  <div id="feedbackModal" class="auth-modal" style="display:none;">
+    <div class="auth-box">
+      <button class="auth-close" onclick="closeFeedbackModal()"><i class="fas fa-times"></i></button>
+      <h2>Send <span style="color:var(--primary)">Feedback</span></h2>
+      <p>Your opinion helps us improve.</p>
+      <div class="auth-field">
+        <textarea id="feedbackText" rows="4"
+          style="width:100%;background:var(--bg-main);color:#fff;padding:8px;border:1px solid var(--border-color);border-radius:4px;"
+          placeholder="Tell us what you think..."></textarea>
+      </div>
+      <button class="auth-submit" onclick="submitFeedback()" id="fbtn">Submit</button>
+    </div>
+  </div>
+  <!-- ─── ADMIN DASHBOARD MODAL ─────────────────────────── -->
+  <div id="adminModal" class="admin-modal">
+    <div class="admin-container">
+      <div class="admin-header">
+        <h2><i class="fas fa-shield-alt" style="color:var(--primary)"></i> Admin Dashboard</h2>
+        <button class="auth-close" onclick="closeAdminModal()" style="position:relative; top:0; right:0;"><i
+            class="fas fa-times"></i></button>
+      </div>
+      <div class="admin-tabs">
+        <button class="admin-tab active" onclick="switchAdminTab('t-anime', this)">Add Anime</button>
+        <button class="admin-tab" onclick="switchAdminTab('t-ep', this)">Add Episode</button>
+        <button class="admin-tab" onclick="switchAdminTab('t-music', this)">Manage Music</button>
+        <button class="admin-tab" onclick="switchAdminTab('t-users', this)">Users</button>
+        <button class="admin-tab" onclick="switchAdminTab('t-feedback', this)">Feedback</button>
+      </div>
+      <div id="t-anime" class="admin-content active">
+        <div class="admin-form-col">
+          <h3 style="color:var(--primary); font-size:1.2rem; border-bottom:1px solid #333; padding-bottom:5px;">Add New
+            Anime</h3>
+          <input type="text" id="a_title" placeholder="Anime Title" />
+          <input type="text" id="a_creator" placeholder="Creator Name" />
+          <input type="text" id="a_type" placeholder="Type (TV SERIES, MOVIE, OVA)" />
+          <input type="number" id="a_rating" placeholder="Rating (e.g. 9.5)" step="0.1" />
+          <input type="number" id="a_eps" placeholder="Total Episodes (e.g. 12)" />
+          <input type="text" id="a_poster" placeholder="Poster URL (http...)" />
+          <input type="text" id="a_banner" placeholder="Banner URL (http...)" />
+          <textarea id="a_desc" rows="3" placeholder="Description/Synopsis"></textarea>
+          <button class="btn btn-primary" onclick="adminSubmitAnime()">Add Anime</button>
+          <h3 style="color:var(--secondary); font-size:1.2rem; border-bottom:1px solid #333; padding-bottom:5px; margin-top:2rem;">
+            Update Anime Rating</h3>
+          <input type="text" id="upd_a_title" placeholder="Exact Anime Title to Update" />
+          <input type="number" id="upd_a_rating" placeholder="New Rating (e.g. 9.5)" step="0.1" />
+          <button class="btn btn-primary" style="background:var(--secondary); color:#000;" onclick="adminUpdateRating()"><i class="fas fa-star"></i> Update Rating</button>
+          <h3
+            style="color:#ef4444; font-size:1.2rem; border-bottom:1px solid #333; padding-bottom:5px; margin-top:2rem;">
+            Delete Catalog Anime</h3>
+          <input type="text" id="del_a_title" placeholder="Exact Anime Title to Delete" />
+          <button class="btn btn-primary" style="background:#ef4444;" onclick="adminDeleteAnime()"><i
+              class="fas fa-trash"></i> Permanently Delete Anime</button>
+        </div>
+      </div>
+      <div id="t-ep" class="admin-content">
+        <div class="admin-form-col">
+          <h3 style="color:var(--primary); font-size:1.2rem; border-bottom:1px solid #333; padding-bottom:5px;">Add
+            Episode</h3>
+          <input type="text" id="e_anime" placeholder="Exact Anime Title (Parent)" />
+          <input type="text" id="e_name" placeholder="Episode Name (e.g. Episode 1)" />
+          <input type="text" id="e_url" placeholder="Video URL (http...)" />
+          <button class="btn btn-primary" onclick="adminSubmitEpisode()">Add Episode</button>
+          <h3
+            style="color:#ef4444; font-size:1.2rem; border-bottom:1px solid #333; padding-bottom:5px; margin-top:2rem;">
+            Delete Episode</h3>
+          <input type="text" id="del_e_url" placeholder="Exact Video URL of Episode to Delete" />
+          <button class="btn btn-primary" style="background:#ef4444;" onclick="adminDeleteEpisode()"><i
+              class="fas fa-trash"></i> Permanently Delete Episode</button>
+        </div>
+      </div>
+      <div id="t-music" class="admin-content">
+        <div class="admin-form-col">
+          <h3 style="color:var(--primary); font-size:1.2rem; border-bottom:1px solid #333; padding-bottom:5px;">Add Music Track</h3>
+          <input type="text" id="m_title" placeholder="Music Title" />
+          <input type="text" id="m_audio_url" placeholder="Audio URL (e.g. /public/MUSIC/AUDIO_1.mpeg)" />
+          <input type="text" id="m_poster_url" placeholder="Poster URL" />
+          <input type="text" id="m_banner_url" placeholder="Banner URL" />
+          <button class="btn btn-primary" onclick="adminSubmitMusic()">Add Music</button>
+          <h3 style="color:#ef4444; font-size:1.2rem; border-bottom:1px solid #333; padding-bottom:5px; margin-top:2rem;">Delete Music Track</h3>
+          <input type="number" id="del_m_id" placeholder="Exact Music ID to Delete" />
+          <button class="btn btn-primary" style="background:#ef4444;" onclick="adminDeleteMusic()"><i class="fas fa-trash"></i> Permanently Delete Music</button>
+        </div>
+      </div>
+      <div id="t-users" class="admin-content">
+        <div id="adminUsersMain">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Username (Click to View)</th>
+                <th>Watch History Count</th>
+                <th>Joined</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="adminUsersList"></tbody>
+          </table>
+        </div>
+        <div id="adminUserDetailView" style="display:none; flex-direction:column; gap:1rem;">
+          <button class="btn btn-secondary" onclick="closeAdminUserDetail()"
+            style="align-self:flex-start; margin-bottom:1rem;"><i class="fas fa-arrow-left"></i> Back</button>
+          <h3 id="ud-title" style="color:var(--primary); font-size:1.5rem; margin-bottom:1rem;"></h3>
+          <div style="display:flex; gap:2rem;">
+            <div style="flex:1;">
+              <h4 style="border-bottom:1px solid #444; padding-bottom:5px; margin-bottom:10px;">Watch History</h4>
+              <ul id="ud-history"
+                style="list-style:none; font-size:0.85rem; color:#ccc; max-height:300px; overflow-y:auto; padding-right:10px; margin:0;">
+              </ul>
+            </div>
+            <div style="flex:1;">
+              <h4 style="border-bottom:1px solid #444; padding-bottom:5px; margin-bottom:10px;">Feedback Submitted</h4>
+              <ul id="ud-feedback"
+                style="list-style:none; font-size:0.85rem; color:#ccc; max-height:300px; overflow-y:auto; padding-right:10px; margin:0;">
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="t-feedback" class="admin-content">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>User</th>
+              <th>Message</th>
+              <th>Date</th>
+            </tr>
+          </thead>
+          <tbody id="adminFeedbackList"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <!-- ==========================================
+      JAVASCRIPT LOGIC (FRONTEND ARCHITECTURE)
+      Handles all dynamic behavior including:
+      - Interfacing with the Backend REST API ("http://127.0.0.1:5000/api")
+      - User Session (Login / Logout / Watch History)
+      - The Crossfade Background Carousel Timer
+      - Client-Side Rendering of the Anime grid, sidebar items, and video modals.
+    ========================================== -->
+  <script>
+    const API_BASE = "http://127.0.0.1:5000/api";
+    let trendingAnimes = [];
+    let bannerInterval = null;
+    let currentBannerIdx = 0;
+    let currentUser = null; // Logged-in user object {USER_ID, USERNAME}
+    let currentAnimeContext = null; // For watch history
+    // ─── RATING HELPER ──────────────────────────────────────────────────────
+    function getStarsHTML(rating) {
+      return `<i class="fas fa-star" style="color:var(--secondary)"></i> <span style="font-weight:700;">${parseFloat(rating).toFixed(1)}</span>`;
+    }
+    async function submitUserRating(title, rating) {
+      if (!currentUser) return alert('Please login to rate anime!');
+      try {
+        const res = await fetch(`${API_BASE}/user/rate`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username: currentUser.USERNAME, anime: title, rating })
+        });
+        const data = await res.json();
+        alert(data.message);
+        loadAnime(); loadPopular(); loadWatchlist();
+      } catch (err) { alert('Failed to submit rating.'); }
+    }
+    // ─── AUTH HELPERS ───────────────────────────────────────────────────────
+    function openAuthModal() {
+      if (currentUser) return; // Already logged in
+      document.getElementById('authModal').style.display = 'flex';
+      document.getElementById('authError').innerText = '';
+      document.getElementById('authUsername').value = '';
+      document.getElementById('authPassword').value = '';
+      document.getElementById('authUsername').focus();
+    }
+    function closeAuthModal() {
+      document.getElementById('authModal').style.display = 'none';
+    }
+    function switchAuthTab(tab) {
+      document.getElementById('loginTab').classList.toggle('active', tab === 'login');
+      document.getElementById('registerTab').classList.toggle('active', tab === 'register');
+      document.getElementById('authSubmitBtn').innerText = tab === 'login' ? 'Login' : 'Create Account';
+      document.getElementById('authError').innerText = '';
+      document.getElementById('authSubmitBtn').dataset.mode = tab;
+    }
+    async function submitAuth() {
+      const username = document.getElementById('authUsername').value.trim();
+      const password = document.getElementById('authPassword').value;
+      const mode = document.getElementById('authSubmitBtn').dataset.mode || 'login';
+      const errEl = document.getElementById('authError');
+      if (!username || !password) { errEl.innerText = 'Please fill all fields.'; return; }
+      try {
+        const endpoint = mode === 'register' ? '/register' : '/login';
+        const res = await fetch(API_BASE + endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password })
+        });
+        const data = await res.json();
+        if (!res.ok) { errEl.innerText = data.error || 'Error'; return; }
+        currentUser = data.user || { USERNAME: data.username };
+        closeAuthModal();
+        onLoginSuccess();
+      } catch (e) { errEl.innerText = 'Connection error'; }
+    }
+    function onLoginSuccess() {
+      document.getElementById('authBtnLabel').innerText = currentUser.USERNAME;
+      document.getElementById('logoutBtn').style.display = 'inline-flex';
+      if (currentUser.USERNAME === 'admin') {
+        document.getElementById('adminBtn').style.display = 'inline-flex';
+      } else {
+        document.getElementById('feedbackBtn').style.display = 'inline-flex';
+      }
+      document.getElementById('authBtn').style.cursor = 'default';
+      document.getElementById('historySection').style.display = 'block';
+      loadWatchHistory();
+    }
+    function logout() {
+      currentUser = null;
+      document.getElementById('authBtnLabel').innerText = 'Login';
+      document.getElementById('logoutBtn').style.display = 'none';
+      document.getElementById('adminBtn').style.display = 'none';
+      document.getElementById('feedbackBtn').style.display = 'none';
+      document.getElementById('authBtn').style.cursor = 'pointer';
+      document.getElementById('historyList').innerHTML = '<p style="color:var(--text-muted);font-size:0.8rem;">Login to see history.</p>';
+    }
+    // ─── WATCH HISTORY ───────────────────────────────────────────────────
+    async function loadWatchHistory() {
+      if (!currentUser) return;
+      try {
+        const res = await fetch(`${API_BASE}/watch-history?username=${encodeURIComponent(currentUser.USERNAME)}`);
+        const data = await res.json();
+        const el = document.getElementById('historyList');
+        if (data.length === 0) { el.innerHTML = '<p style="color:var(--text-muted);font-size:0.8rem;">No history yet. Start watching!</p>'; return; }
+        el.innerHTML = data.map(h => `
+                  <div class="history-item">
+                      <div class="history-thumb" style="background-image:url('${h.poster_url || ''}')"></div>
+                      <div class="history-info">
+                          <h5>${h.ANIME}</h5>
+                          <span>${h.EPISODE_NAME}</span><br/>
+                          <span style="font-size:0.68rem;">${new Date(h.WATCHED_AT).toLocaleDateString()}</span>
+                      </div>
+                  </div>`).join('');
+      } catch (e) { console.error('History load failed', e); }
+    }
+    async function logWatchEvent(anime, episodeName, videoUrl) {
+      if (!currentUser) return;
+      try {
+        await fetch(`${API_BASE}/watch-history`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username: currentUser.USERNAME, anime, episode_name: episodeName, video_url: videoUrl })
+        });
+        loadWatchHistory();
+      } catch (e) { console.error('Watch log failed', e); }
+    }
+    // Main Catalog Loader
+    async function loadAnime(type = null, search = null, route = '/anime') {
+      try {
+        let url = `${API_BASE}${route}`;
+        const params = new URLSearchParams();
+        if (type && type !== "Overview") params.append('type', type === "Movies" ? "MOVIE" : "TV");
+        if (search) params.append('search', search);
+        if (params.toString() && route === '/anime') url += `?${params.toString()}`;
+        const res = await fetch(url);
+        let data = await res.json();
+        const grid = document.getElementById("animeGrid");
+        grid.innerHTML = "";
+        if (data.length === 0) {
+          grid.innerHTML = "<p style='color: #888; padding: 20px;'>No anime found matching your criteria.</p>";
+          return;
+        }
+        data.forEach((anime) => {
+          const safeTitle = anime.title.replace(/'/g, "\\'");
+          const safeDesc = anime.description ? anime.description.replace(/'/g, "\\'") : '';
+          grid.innerHTML += `
+                    <div class="anime-card" onclick="openCinemaModal('${safeTitle}', '${safeDesc}', '${anime.type}', '${anime.banner_url || anime.poster_url}', '${anime.poster_url}')">
+                        <div class="anime-poster" style="background-image: url('${anime.poster_url}')">
+                           <div class="card-rating">${getStarsHTML(anime.rating || 8.0)}</div>
+                           <div class="poster-overlay">
+                               <i class="fas fa-list play-circle"></i>
+                               <p>${anime.description}</p>
+                           </div>
+                        </div>
+                        <div class="anime-info">
+                            <div class="anime-title" title="${anime.title}">${anime.title}</div>
+                            <div class="anime-genres">${anime.type}</div>
+                        </div>
+                    </div>`;
+        });
+      } catch (err) { console.error("API Load Failed:", err); }
+    }
+    // Sidebar Trending
+    async function loadPopular() {
+      try {
+        // Use the new dynamic endpoint that scans directories
+        const res = await fetch(`${API_BASE}/popular`);
+        const data = await res.json();
+        const popList = document.getElementById("popularList");
+        popList.innerHTML = "";
+        if (data.length > 0) {
+          trendingAnimes = data;
+         
+          // Initialize hero overlay and indicators
+          initHeroOverlay();
+          buildHeroIndicators();
+          // Prime layer A with the first banner
+          const bgA = document.getElementById('heroBgA');
+          bgA.style.backgroundImage = `url('${trendingAnimes[0].banner_url}')`;
+          bgA.classList.add('active');
+          _heroCurrentLayer = 'A';
+          setHeroBanner(trendingAnimes[0]);
+          startBannerCarousel();
+        }
+        // Show all carousel items in the popular list (right sidebar)
+        data.forEach(anime => {
+          const safeTitle = anime.title.replace(/'/g, "\\'");
+          const safeDesc = anime.description ? anime.description.replace(/'/g, "\\'") : '';
+          popList.innerHTML += `
+                    <div class="popular-item" onclick="${anime.type === 'MUSIC' ? "loadMusicSection()" : `openCinemaModal('${safeTitle}', '${safeDesc}', '${anime.type}', '${anime.banner_url || anime.poster_url}', '${anime.poster_url}')`}">
+                        <div class="popular-poster" style="background-image: url('${anime.poster_url}')"></div>
+                        <div class="popular-info">
+                            <h4 title="${anime.title}">${anime.title}</h4>
+                            <p class="popular-rating">${getStarsHTML(anime.rating || 8.0)}</p>
+                        </div>
+                    </div>`;
+        });
+      } catch (err) { console.error(err); }
+    }
+    function startBannerCarousel() {
+      if (bannerInterval) clearInterval(bannerInterval);
+      if (trendingAnimes.length <= 1) return;
+      bannerInterval = setInterval(() => {
+        currentBannerIdx = (currentBannerIdx + 1) % trendingAnimes.length;
+        setHeroBanner(trendingAnimes[currentBannerIdx]);
+      }, 6000); // Auto-transition every 6 seconds
+    }
+    function buildHeroIndicators() {
+      const cont = document.getElementById('heroIndicators');
+      if (!cont) return;
+      cont.innerHTML = trendingAnimes.map((_, i) =>
+        `<div class="hero-dot${i === 0 ? ' active' : ''}" id="heroDot${i}" onclick="jumpBanner(${i})"></div>`
+      ).join('');
+    }
+    function updateHeroDots(idx) {
+      document.querySelectorAll('.hero-dot').forEach((d, i) => d.classList.toggle('active', i === idx));
+    }
+    function jumpBanner(idx) {
+      currentBannerIdx = idx;
+      setHeroBanner(trendingAnimes[idx]);
+      // Reset interval so it counts 6s from the manual skip
+      startBannerCarousel();
+    }
+    // Sidebar Watchlist Loader
+    async function loadWatchlist() {
+      try {
+        const res = await fetch(`${API_BASE}/watchlist`);
+        const data = await res.json();
+        const watchList = document.getElementById("watchlistList");
+        watchList.innerHTML = "";
+        data.forEach(item => {
+          watchList.innerHTML += `
+                    <div class="popular-item">
+                        <div class="popular-poster" style="background-image: url('${item.poster_url}')"></div>
+                        <div class="popular-info">
+                            <h4 title="${item.title}">${item.title}</h4>
+                            <div class="watchlist-status"><i class="fas fa-play"></i> ${item.progress}</div>
+                        </div>
+                    </div>`;
+        });
+      } catch (err) { console.error(err); }
+    }
+    // Add To Watchlist API Call
+    async function addToWatchlist(title) {
+      try {
+        const res = await fetch(`${API_BASE}/add-watchlist`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ title })
+        });
+        const data = await res.json();
+        alert(data.message);
+        loadWatchlist(); // Refresh the right sidebar dynamically
+      } catch (err) {
+        console.error(err);
+        alert("Failed to add to Watchlist");
+      }
+    }
+    // ─── HERO BANNER (crossfade, DB-driven) ──────────────────────────────────
+    let _heroCurrentLayer = 'A'; // tracks which bg layer is visible
+    let _heroOverlayEl = null; // persistent overlay element
+    function initHeroOverlay() {
+      // Create a single overlay div that persists inside heroSection (above gradient)
+      const hero = document.getElementById('heroSection');
+      const ov = document.createElement('div');
+      ov.className = 'hero-overlay';
+      ov.style.zIndex = '2';
+      hero.appendChild(ov);
+      _heroOverlayEl = ov;
+    }
+    function setHeroBanner(anime, instant = false) {
+      // ── 1. Crossfade the background ──
+      const bgA = document.getElementById('heroBgA');
+      const bgB = document.getElementById('heroBgB');
+      const bannerUrl = anime.banner_url || anime.poster_url; // always from DB
+      if (_heroCurrentLayer === 'A') {
+        // Load next image onto B, then swap
+        bgB.style.backgroundImage = `url('${bannerUrl}')`;
+        // Wait a tick so the new image url is applied before fading in
+        requestAnimationFrame(() => {
+          bgB.classList.add('active');
+          bgA.classList.remove('active');
+        });
+        _heroCurrentLayer = 'B';
+      } else {
+        bgA.style.backgroundImage = `url('${bannerUrl}')`;
+        requestAnimationFrame(() => {
+          bgA.classList.add('active');
+          bgB.classList.remove('active');
+        });
+        _heroCurrentLayer = 'A';
+      }
+      // ── 2. Update overlay content (poster + info from DB) ──
+      const safeTitle = anime.title.replace(/'/g, "\\'");
+      const safeDesc = (anime.description || '').replace(/'/g, "\\'");
+      const desc = anime.description || 'No description available.';
+      if (_heroOverlayEl) {
+        _heroOverlayEl.innerHTML = `
+                <div class="hero-poster" style="background-image:url('${anime.poster_url}')"></div>
+                <div class="hero-details">
+                    <h1 class="hero-title">${anime.title}</h1>
+                    <div class="hero-meta">
+                        <span class="hero-rating">${getStarsHTML(anime.rating || 9.5)}</span>
+                        <span>${anime.type}</span>
+                    </div>
+                    <p class="hero-description">${desc}</p>
+                    <div class="hero-buttons">
+                      ${anime.type === 'MUSIC' ?
+                          `<a class="btn btn-primary" onclick="loadMusicSection()">
+                            <i class="fas fa-play"></i> Open Music Library
+                           </a>`
+                        :
+                          `<a class="btn btn-primary" onclick="openCinemaModal('${safeTitle}','${safeDesc}','${anime.type}','${anime.banner_url || anime.poster_url}','${anime.poster_url}')">
+                            <i class="fas fa-play"></i> View Episodes
+                           </a>
+                           <a class="btn btn-secondary" onclick="addToWatchlist('${safeTitle}')">
+                            <i class="fas fa-plus"></i> Add to List
+                           </a>`
+                      }
+                    </div>
+                </div>`;
+      }
+      // ── 3. Sync dots ──
+      updateHeroDots(currentBannerIdx);
+    }
+    // ── Tab switcher for the detail view
+    function switchDetailTab(id, btn) {
+      document.querySelectorAll('.detail-tab-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.detail-tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      btn.classList.add('active');
+    }
+    // ── Render rich metadata from /api/anime-details into the tab panels
+    async function loadAnimeDetails(title, desc) {
+      // Reset to loading state
+      document.getElementById('detailDescTab').innerText = desc || 'No description available.';
+      document.getElementById('detailChars').innerHTML = '<span class="no-data-msg"><i class="fas fa-spinner fa-spin"></i> Loading...</span>';
+      document.getElementById('detailStudios').innerHTML = '<span class="no-data-msg"><i class="fas fa-spinner fa-spin"></i> Loading...</span>';
+      document.getElementById('detailCreators').innerHTML = '';
+      document.getElementById('detailSongs').innerHTML = '<span class="no-data-msg"><i class="fas fa-spinner fa-spin"></i> Loading...</span>';
+      // Always reset to first tab when opening
+      switchDetailTab('tab-synopsis', document.querySelector('.detail-tab-btn'));
+      try {
+        const res = await fetch(`${API_BASE}/anime-details?anime=${encodeURIComponent(title)}`);
+        const data = await res.json();
+        // ── Characters (uses DB View W)
+        const charsEl = document.getElementById('detailChars');
+        if (data.characters && data.characters.length > 0) {
+          charsEl.innerHTML = data.characters.map(c => `
+            <div class="meta-chip">
+              <i class="fas fa-user" style="color:var(--primary); font-size:0.75rem;"></i>
+              <span>${c.NAME}</span>
+              <span class="chip-label">${c.GENDER === 'M' ? '♂' : '♀'}</span>
+              <span class="chip-star"><i class="fas fa-star"></i> ${parseFloat(c.RATING).toFixed(1)}</span>
+            </div>`).join('');
+        } else {
+          charsEl.innerHTML = '<span class="no-data-msg">No character data for this anime.</span>';
+        }
+        // ── Studios (uses DB View X) + Creators
+        const studiosEl = document.getElementById('detailStudios');
+        const creatorsEl = document.getElementById('detailCreators');
+        if (data.studios && data.studios.length > 0) {
+          studiosEl.innerHTML = '<div style="font-size:0.72rem; color:var(--text-muted); margin-bottom:0.5rem; text-transform:uppercase; letter-spacing:0.05em;">Studios</div>' +
+            data.studios.map(s => `
+            <div class="meta-chip">
+              <i class="fas fa-building" style="color:var(--primary); font-size:0.75rem;"></i>
+              <span>${s.NAME}</span>
+              <span class="chip-label">${s.P_NAME}</span>
+              <span class="chip-star"><i class="fas fa-star"></i> ${parseFloat(s.RATING).toFixed(1)}</span>
+            </div>`).join('');
+        } else {
+          studiosEl.innerHTML = '<span class="no-data-msg">No studio data for this anime.</span>';
+        }
+        if (data.creators && data.creators.length > 0) {
+          creatorsEl.innerHTML = '<div style="font-size:0.72rem; color:var(--text-muted); margin: 0.75rem 0 0.5rem; text-transform:uppercase; letter-spacing:0.05em;">Creators & Directors</div>' +
+            data.creators.map(c => `
+            <div class="meta-chip">
+              <i class="fas fa-pen-nib" style="color:var(--secondary); font-size:0.75rem;"></i>
+              <span>${c.NAME}</span>
+              <span class="chip-label">${c.GENDER === 'M' ? '♂' : '♀'} · Born ${c.DOB ? new Date(c.DOB).getFullYear() : '?'}</span>
+              <span class="chip-star"><i class="fas fa-star"></i> ${parseFloat(c.RATING).toFixed(1)}</span>
+            </div>`).join('');
+        } else {
+          creatorsEl.innerHTML = '';
+        }
+        // ── Soundtrack / Opening Songs (OPENING table)
+        const songsEl = document.getElementById('detailSongs');
+        const animePoster = data.anime?.POSTER_URL || '/public/POSTER/MUSIC.jpg';
+        const animeBanner = data.anime?.BANNER_URL || '/public/BANNER/MUSIC_BANNER.jpg';
+        if (data.songs && data.songs.length > 0) {
+          songsEl.innerHTML = data.songs.map((s, i) => {
+            const audioUrl = s.AUDIO_URL || '/public/MUSIC/AUDIO_1.mp3';
+            const safeName = s.NAME.replace(/'/g, "\\'");
+            return `
+            <div class="tracklist-row" id="detailTrack-${s.SONG_ID}" onclick="playMusicTrack('${audioUrl}', '${safeName}', '${s.PERFORMER}', '${animePoster}', ${s.SONG_ID})">
+              <div class="track-num">${i + 1}</div>
+              <div class="track-info">
+                <div class="track-name"><i class="fas fa-music" style="color:var(--primary); font-size:0.72rem; margin-right:5px;"></i>${s.NAME}</div>
+                <div class="track-artist">${s.PERFORMER}</div>
+              </div>
+              <div class="track-meta">
+                <span class="track-rating"><i class="fas fa-star"></i> ${parseFloat(s.RATING).toFixed(1)}</span>
+                <span>${parseFloat(s.LENGTH).toFixed(2)} min</span>
+                <i class="fas fa-play" style="color:var(--primary); margin-left:6px;"></i>
+              </div>
+            </div>`;
+          }).join('');
+        } else {
+          songsEl.innerHTML = '<span class="no-data-msg">No soundtrack data for this anime.</span>';
+        }
+      } catch (err) {
+        console.error('Failed to load anime details:', err);
+      }
+    }
+    // Seamless Embedded Video Player Modal With Episode Listing
+    async function openCinemaModal(title, desc, type, banner_url, poster_url) {
+      clearInterval(bannerInterval); // Stop carousel when viewing modal
+      const modal = document.getElementById("videoModal");
+      const epsList = document.getElementById("episodesList");
+      epsList.innerHTML = `<div style="padding: 20px; color: #888; text-align:center;"><i class="fas fa-spinner fa-spin"></i> Loading...</div>`;
+      document.getElementById("episodeSidebarHeader").innerText = title + " Episodes";
+      modal.style.display = "flex";
+      // Load episodes and rich details in parallel
+      const [epRes] = await Promise.all([
+        fetch(`${API_BASE}/episodes?anime=${encodeURIComponent(title)}`),
+        loadAnimeDetails(title, desc)
+      ]);
+      try {
+        const episodes = await epRes.json();
+        // Fill Details View regardless of episodes
+        document.getElementById("detailPoster").src = poster_url;
+        document.getElementById("animeDetailsView").style.backgroundImage = `url('${banner_url}')`;
+        document.getElementById("detailTitle").innerText = title;
+        document.getElementById("detailMeta").innerHTML = `<i class="fas fa-tv"></i> ${type} &nbsp;&nbsp;|&nbsp;&nbsp; <i class="fas fa-list"></i> ${episodes.length} Episodes`;
+        document.getElementById("detailDesc").innerText = desc || "No description available.";
+        document.getElementById("animeDetailsView").style.display = 'flex';
+        document.getElementById("actualVideoPlayer").style.display = 'none';
+        document.querySelector(".episodes-sidebar").style.display = 'none';
+        const watchBtn = document.getElementById("startWatchingBtn");
+        if (episodes.length === 0) {
+          epsList.innerHTML = `<div style="padding: 20px; color: #888; text-align:center;">No episodes available.</div>`;
+          document.getElementById("cinemaTitle").innerText = `▶ ${title}`;
+          watchBtn.style.opacity = '0.5';
+          watchBtn.style.cursor = 'not-allowed';
+          watchBtn.innerHTML = '<i class="fas fa-clock"></i> Coming Soon';
+          watchBtn.onclick = () => alert("Episodes are coming soon! Check back later.");
+          return;
+        }
+        epsList.innerHTML = "";
+        // Build side list
+        episodes.forEach((ep, index) => {
+          epsList.innerHTML += `
+                      <div class="episode-item" id="epItem-${index}" onclick="playSpecificEpisode('${ep.URL}', '${title}', '${ep.SERVER_NAME}', ${index})">
+                          <i class="fas fa-play-circle"></i>
+                          <div>${ep.SERVER_NAME}</div>
+                      </div>
+                  `;
+        });
+        watchBtn.style.opacity = '1';
+        watchBtn.style.cursor = 'pointer';
+        watchBtn.innerHTML = '<i class="fas fa-play"></i> Watch Episode 1';
+        watchBtn.onclick = () => {
+          playSpecificEpisode(episodes[0].URL, title, episodes[0].SERVER_NAME, 0);
+        };
+        const safeTitle = title.replace(/'/g, "\\'");
+        const ratingBox = document.getElementById("userRatingStars");
+        if (currentUser) {
+          ratingBox.style.display = 'flex';
+          let html = `<span style="font-size:0.9rem; color:#bbb; margin-right:10px;">Rate:</span>`;
+          for(let i=1; i<=10; i++) {
+            html += `<i class="fa fa-star" title="${i}/10" style="cursor:pointer; color:#777; transition:0.2s; margin-right:2px;" onmouseover="this.style.color='var(--secondary)'" onmouseout="this.style.color='#777'" onclick="submitUserRating('${safeTitle}', ${i})"></i>`;
+          }
+          ratingBox.innerHTML = html;
+        } else {
+          ratingBox.style.display = 'none';
+        }
+      } catch (err) {
+        console.error(err);
+        epsList.innerHTML = `<div style="padding: 20px; color: red;">Failed to load.</div>`;
+      }
+    }
+    function playSpecificEpisode(url, title, epName, idx) {
+      document.getElementById("animeDetailsView").style.display = 'none';
+      document.getElementById("actualVideoPlayer").style.display = 'flex';
+      document.querySelector(".episodes-sidebar").style.display = 'flex';
+      const player = document.getElementById("cinemaPlayer");
+      const source = document.getElementById("cinemaSource");
+      document.querySelectorAll('.episode-item').forEach(el => el.classList.remove('active'));
+      const actItem = document.getElementById(`epItem-${idx}`);
+      if (actItem) actItem.classList.add('active');
+      source.src = `http://127.0.0.1:5000${url}`;
+      document.getElementById("cinemaTitle").innerText = `▶ ${title} - ${epName}`;
+      player.load();
+      player.play();
+      // Log to DB if user is logged in
+      logWatchEvent(title, epName, url);
+    }
+    function closePlayer() {
+      const modal = document.getElementById("videoModal");
+      const player = document.getElementById("cinemaPlayer");
+      player.pause();
+      modal.style.display = "none";
+      startBannerCarousel(); // Resume carousel when modal is closed
+    }
+    // Interactive Initialization
+    document.addEventListener("DOMContentLoaded", () => {
+      loadAnime(); loadPopular(); loadWatchlist();
+      // Search Bar Functionality
+      const searchInput = document.querySelector(".search-input");
+      searchInput.addEventListener("keypress", (e) => {
+        if (e.key === "Enter") {
+          document.querySelector('.section-title').innerHTML = `Search Results: ${e.target.value}`;
+          loadAnime(null, e.target.value);
+        }
+      });
+      // Top Nav Filtering
+      document.querySelectorAll(".nav-tab").forEach(tab => {
+        tab.addEventListener("click", function (e) {
+          e.preventDefault();
+          if (this.textContent.includes("Music")) return; // Music uses its own onclick handler
+          document.querySelectorAll(".nav-tab").forEach(t => t.classList.remove("active"));
+          this.classList.add("active");
+          document.querySelector('.section-title').innerHTML = `Popular ${this.textContent}`;
+          loadAnime(this.textContent);
+          searchInput.value = '';
+        });
+      });
+      // Left Sidebar Filters
+      const sidebarItems = document.querySelectorAll(".sidebar-item");
+      sidebarItems.forEach(item => {
+        item.addEventListener("click", function () {
+          sidebarItems.forEach(i => i.classList.remove("active"));
+          this.classList.add("active");
+          const text = this.textContent.trim();
+          if (text === "Trending" || text === "Top Rated") {
+            document.querySelector('.section-title').innerHTML = `<i class="fas fa-fire"></i> ${text}`;
+            loadAnime(null, null, '/popular');
+          } else if (text === "Overview") {
+            document.querySelector('.section-title').innerHTML = `Popular Anime`;
+            loadAnime();
+          } else if (text === "Watching") {
+            document.querySelector('.section-title').innerHTML = `Your Watchlist`;
+            loadAnime(null, null, '/watchlist');
+          }
+        });
+      });
+      // ─── ADMIN & FEEDBACK LOGIC ──────────────────────────────────────────
+      window.openFeedbackModal = function () { document.getElementById('feedbackModal').style.display = 'flex'; }
+      window.closeFeedbackModal = function () { document.getElementById('feedbackModal').style.display = 'none'; }
+      window.submitFeedback = async function () {
+        const msg = document.getElementById('feedbackText').value;
+        if (!msg) return alert('Enter feedback');
+        try {
+          await fetch(`${API_BASE}/feedback`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: currentUser.USERNAME, message: msg }) });
+          alert('Thank you for the feedback!');
+          closeFeedbackModal();
+          document.getElementById('feedbackText').value = '';
+        } catch (e) { alert('Error submitting feedback'); }
+      }
+      window.openAdminModal = function () {
+        document.getElementById('adminModal').style.display = 'flex';
+        refreshAdminData();
+      }
+      window.closeAdminModal = function () { document.getElementById('adminModal').style.display = 'none'; }
+      window.switchAdminTab = function (id, btn) {
+        document.querySelectorAll('.admin-content').forEach(c => c.classList.remove('active'));
+        document.querySelectorAll('.admin-tab').forEach(c => c.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        btn.classList.add('active');
+        if (typeof closeAdminUserDetail === 'function') closeAdminUserDetail();
+        if (id === 't-users' || id === 't-feedback') refreshAdminData();
+      }
+      window.adminSubmitAnime = async function () {
+        const data = {
+          title: document.getElementById('a_title').value,
+          creator: document.getElementById('a_creator').value,
+          type: document.getElementById('a_type').value,
+          rating: document.getElementById('a_rating').value || 8.0,
+          episodes: document.getElementById('a_eps').value || 12,
+          poster_url: document.getElementById('a_poster').value,
+          banner_url: document.getElementById('a_banner').value,
+          desc: document.getElementById('a_desc').value
+        };
+        if (!data.title || !data.poster_url) return alert('Title and Poster URL required.');
+        try {
+          const res = await fetch(`${API_BASE}/admin/anime`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+          const r = await res.json();
+          if (!res.ok) alert(r.error); else { alert('Anime Added!'); document.querySelectorAll('#t-anime input, #t-anime textarea').forEach(i => i.value = ''); loadAnime(); loadPopular(); }
+        } catch (e) { alert(e); }
+      }
+      window.adminUpdateRating = async function () {
+        const title = document.getElementById('upd_a_title').value;
+        const rating = document.getElementById('upd_a_rating').value;
+        if (!title || !rating) return alert('Title and Rating required.');
+        try {
+          const res = await fetch(`${API_BASE}/admin/anime/rating`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title, rating: parseFloat(rating) }) });
+          const r = await res.json();
+          if (!res.ok) alert(r.error); else { alert('Rating Updated!'); document.getElementById('upd_a_title').value = ''; document.getElementById('upd_a_rating').value = ''; loadAnime(); loadPopular(); }
+        } catch (e) { alert(e); }
+      }
+      window.adminSubmitEpisode = async function () {
+        const data = {
+          anime: document.getElementById('e_anime').value,
+          server_name: document.getElementById('e_name').value,
+          url: document.getElementById('e_url').value
+        };
+        if (!data.anime || !data.url) return alert('Anime and URL required.');
+        try {
+          const res = await fetch(`${API_BASE}/admin/episode`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+          const r = await res.json();
+          if (!res.ok) alert(r.error); else { alert('Episode Added!'); document.querySelectorAll('#t-ep input').forEach(i => i.value = ''); }
+        } catch (e) { alert(e); }
+      }
+      window.adminDeleteAnime = async function () {
+        const title = document.getElementById('del_a_title').value;
+        if (!title) return alert('Enter Anime Title');
+        if (!confirm(`Are you sure you want to completely delete "${title}"? This will delete all its episodes too!`)) return;
+        try {
+          const res = await fetch(`${API_BASE}/admin/anime`, { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title }) });
+          const r = await res.json();
+          if (!res.ok) alert(r.error); else { alert('Anime Deleted!'); document.getElementById('del_a_title').value = ''; loadAnime(); loadPopular(); }
+        } catch (e) { alert(e); }
+      }
+      window.adminDeleteEpisode = async function () {
+        const url = document.getElementById('del_e_url').value;
+        if (!url) return alert('Enter Episode Video URL');
+        if (!confirm(`Are you sure you want to delete this episode?`)) return;
+        try {
+          const res = await fetch(`${API_BASE}/admin/episode`, { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url }) });
+          const r = await res.json();
+          if (!res.ok) alert(r.error); else { alert('Episode Deleted!'); document.getElementById('del_e_url').value = ''; }
+        } catch (e) { alert(e); }
+      }
+      window.adminDeleteUser = async function (username) {
+        if (!confirm(`Are you sure you want to permanently delete user "${username}" and all their history?`)) return;
+        try {
+          const res = await fetch(`${API_BASE}/admin/user`, { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username }) });
+          const r = await res.json();
+          if (!res.ok) alert(r.error); else { alert('User Deleted!'); refreshAdminData(); }
+        } catch (e) { alert(e); }
+      }
+      window.viewAdminUserDetail = async function (username) {
+        try {
+          const res = await fetch(`${API_BASE}/admin/user-details?username=${username}`);
+          const data = await res.json();
+          if (data.error) return alert(data.error);
+          document.getElementById('ud-title').innerText = `Details for User: ${data.user.USERNAME}`;
+          const hHTML = data.history.length === 0 ? "<li>No history yet.</li>" : data.history.map(h => `<li style="padding:8px 0; border-bottom:1px solid #222;"><b>${h.ANIME}</b> - ${h.EPISODE_NAME}<br><small style="color:#777;">Watched: ${new Date(h.WATCHED_AT).toLocaleString()}</small></li>`).join('');
+          document.getElementById('ud-history').innerHTML = hHTML;
+          const fHTML = data.feedback.length === 0 ? "<li>No feedback submitted.</li>" : data.feedback.map(f => `<li style="padding:8px 0; border-bottom:1px solid #222;">"${f.MESSAGE}"<br><small style="color:#777;">Sent: ${new Date(f.CREATED_AT).toLocaleString()}</small></li>`).join('');
+          document.getElementById('ud-feedback').innerHTML = fHTML;
+          document.getElementById('adminUsersMain').style.display = 'none';
+          document.getElementById('adminUserDetailView').style.display = 'flex';
+        } catch (e) { alert("Error fetching details"); }
+      }
+      window.closeAdminUserDetail = function () {
+        if (!document.getElementById('adminUserDetailView')) return;
+        document.getElementById('adminUserDetailView').style.display = 'none';
+        document.getElementById('adminUsersMain').style.display = 'block';
+      }
+      async function refreshAdminData() {
+        try {
+          const uRes = await fetch(`${API_BASE}/admin/users`);
+          const users = await uRes.json();
+          document.getElementById('adminUsersList').innerHTML = users.map(u => `<tr style="cursor:pointer;" onclick="viewAdminUserDetail('${u.USERNAME}')"><td style="color:var(--primary); text-decoration:underline;">${u.USERNAME}</td><td>${u.history_count} episodes</td><td>${new Date(u.CREATED_AT).toLocaleDateString()}</td><td onclick="event.stopPropagation()"><button class="btn btn-primary" style="background:#ef4444; padding:5px 10px; font-size:0.8rem;" onclick="adminDeleteUser('${u.USERNAME}')"><i class="fas fa-trash"></i></button></td></tr>`).join('');
+          const fRes = await fetch(`${API_BASE}/admin/feedback`);
+          const feed = await fRes.json();
+          document.getElementById('adminFeedbackList').innerHTML = feed.map(f => `<tr><td>${f.USERNAME}</td><td>${f.MESSAGE}</td><td>${new Date(f.CREATED_AT).toLocaleDateString()}</td></tr>`).join('');
+        } catch (e) { console.error('Admin refresh fail', e); }
+      }
+      window.loadMusicSection = async function () {
+        try {
+          const res = await fetch(`${API_BASE}/music`);
+          const data = await res.json();
+          document.querySelector('.section-title').innerHTML = '<i class="fas fa-music"></i> Music Library';
+          const grid = document.getElementById("animeGrid");
+          grid.innerHTML = "";
+          if(trendingAnimes.length > 0) {
+              const randHero = trendingAnimes[Math.floor(Math.random() * trendingAnimes.length)];
+              setHeroBanner(randHero);
+          }
+          if (data.length === 0) {
+            grid.innerHTML = "<p style='color: #888; padding: 20px;'>No music tracks available.</p>";
+            return;
+          }
+          data.forEach((track) => {
+            const safeTitle = track.TITLE.replace(/'/g, "\\'");
+            // KEEP ONE STANDARD MUSIC POSTER AND BANNER (No longer using random dummy anime)
+            const mBanner = track.BANNER_URL || '/public/BANNER/MUSIC_BANNER.jpg';
+            const mPoster = track.POSTER_URL || '/public/POSTER/MUSIC.jpg';
+           
+            grid.innerHTML += `
+              <div class="anime-card" onclick="playMusicTrack('${track.AUDIO_URL}', '${safeTitle}', '${mBanner}', '${mPoster}')">
+                  <div class="anime-poster" style="background-image: url('${mPoster}')">
+                     <div class="card-rating"><i class="fas fa-play" style="color:var(--secondary)"></i></div>
+                     <div class="poster-overlay">
+                         <i class="fas fa-play-circle play-circle"></i>
+                         <p>Play ${track.TITLE}</p>
+                     </div>
+                  </div>
+                  <div class="anime-info">
+                      <div class="anime-title" title="${track.TITLE}">${track.TITLE}</div>
+                  </div>
+              </div>`;
+          });
+        } catch (err) { console.error("Music API Load Failed", err); }
+      }
+      window.playMusicTrack = function(audioUrl, title, bannerUrl, posterUrl) {
+          document.getElementById("detailTitle").innerText = title;
+          document.getElementById("detailMeta").innerHTML = `<i class="fas fa-music" style="color:var(--secondary)"></i> Music Player`;
+          document.getElementById("detailDesc").innerText = "Now playing audio track.";
+          document.getElementById("detailPoster").src = posterUrl;
+          document.getElementById("animeDetailsView").style.backgroundImage = `url('${bannerUrl}')`;
+         
+          document.getElementById("episodesList").innerHTML = "";
+          document.getElementById("episodeSidebarHeader").innerText = "Up Next";
+         
+          const player = document.getElementById("cinemaPlayer");
+          const source = document.getElementById("cinemaSource");
+          const wrapper = document.getElementById("actualVideoPlayer");
+         
+          document.getElementById("animeDetailsView").style.display = 'none';
+          wrapper.style.display = "flex";
+          document.getElementById("cinemaTitle").innerText = title + " (Audio)";
+          source.src = audioUrl;
+         
+          player.poster = bannerUrl;
+          player.load();
+          player.play();
+         
+          document.getElementById("videoModal").style.display = "flex";
+      }
+      window.adminSubmitMusic = async function () {
+        const title = document.getElementById('m_title').value;
+        const audio_url = document.getElementById('m_audio_url').value;
+        const poster_url = document.getElementById('m_poster_url').value;
+        const banner_url = document.getElementById('m_banner_url').value;
+        if (!title || !audio_url) return alert('Title and Audio URL required.');
+        try {
+          const res = await fetch(`${API_BASE}/admin/music`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title, audio_url, poster_url, banner_url }) });
+          const r = await res.json();
+          if (!res.ok) alert(r.error); else { alert('Music Added!'); document.querySelectorAll('#t-music input').forEach(i => i.value = ''); loadMusicSection(); }
+        } catch (e) { alert(e); }
+      }
+      window.adminDeleteMusic = async function () {
+        const id = document.getElementById('del_m_id').value;
+        if (!id) return alert('Enter Music ID');
+        if (!confirm(`Are you sure you want to delete this music track?`)) return;
+        try {
+          const res = await fetch(`${API_BASE}/admin/music`, { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id }) });
+          const r = await res.json();
+          if (!res.ok) alert(r.error); else { alert('Music Deleted!'); document.getElementById('del_m_id').value = ''; loadMusicSection(); }
+        } catch (e) { alert(e); }
+      }
+    });
+    // \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+    // MUSIC LIBRARY \u2014 State & Functions
+    // \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+    let _musicLibrary = [];
+    let _miniAudio = null;
+    let _miniPlaying = false;
+    function _fmtTime(s) {
+      if (isNaN(s)) return '0:00';
+      const m = Math.floor(s / 60), sec = Math.floor(s % 60);
+      return `${m}:${sec.toString().padStart(2,'0')}`;
+    }
+    async function loadMusicSection() {
+      // Show music, hide anime hero + grid
+      document.getElementById('heroSection').style.display = 'none';
+      document.getElementById('mainAnimeSection').style.display = 'none';
+      document.getElementById('musicLibrarySection').style.display = 'block';
+      if (_musicLibrary.length > 0) return; // already loaded
+      document.getElementById('musicAlbumGrid').innerHTML =
+        '<p style="color:var(--text-muted); padding:1rem;"><i class="fas fa-spinner fa-spin"></i> Loading music library...</p>';
+      try {
+        const res = await fetch(`${API_BASE}/music-library`);
+        _musicLibrary = await res.json();
+        _renderMusicGrid();
+      } catch (err) {
+        document.getElementById('musicAlbumGrid').innerHTML =
+          '<p style="color:red; padding:1rem;">Failed to load music library.</p>';
+      }
+    }
+    function hideMusicSection() {
+      document.getElementById('musicLibrarySection').style.display = 'none';
+      document.getElementById('heroSection').style.display = 'block';
+      document.getElementById('mainAnimeSection').style.display = 'block';
+      closeMusicAlbum();
+    }
+    function _renderMusicGrid() {
+      const grid = document.getElementById('musicAlbumGrid');
+      if (_musicLibrary.length === 0) {
+        grid.innerHTML = '<p style="color:var(--text-muted);">No albums found.</p>';
+        return;
+      }
+      grid.innerHTML = _musicLibrary.map((album, i) => `
+        <div class="music-album-card" onclick="openMusicAlbum(${i})">
+          <div class="music-album-cover" style="background-image:url('${album.poster_url}')">
+            <div class="music-album-overlay">
+              <i class="fas fa-play" style="font-size:2.4rem; color:rgba(255,255,255,0.95);"></i>
+            </div>
+          </div>
+          <div class="music-album-info">
+            <div class="music-album-title" title="${album.title}">${album.title}</div>
+            <div class="music-album-meta">
+              <i class="fas fa-music" style="color:var(--primary); font-size:0.65rem;"></i>
+              ${album.songs.length} track${album.songs.length !== 1 ? 's' : ''}
+            </div>
+          </div>
+        </div>`).join('');
+    }
+    function openMusicAlbum(idx) {
+      const album = _musicLibrary[idx];
+      document.getElementById('musicAlbumGrid').style.display = 'none';
+      document.getElementById('musicAlbumDetail').style.display = 'block';
+      document.getElementById('musicBackBtn').style.display = 'inline';
+      document.getElementById('musicDetailBanner').style.backgroundImage = `url('${album.banner_url || album.poster_url}')`;
+      document.getElementById('musicDetailPoster').style.backgroundImage = `url('${album.poster_url}')`;
+      document.getElementById('musicDetailTitle').innerText = album.title;
+      document.getElementById('musicDetailSubtitle').innerText =
+        `${album.songs.length} Tracks \u00b7 Anime Soundtrack`;
+      document.getElementById('musicDetailTracklist').innerHTML = album.songs.map((s, i) => `
+        <div class="tracklist-row" id="mlTrack-${s.id}"
+          onclick="playMusicTrack('${s.audio_url.replace(/'/g,"\\'")}', '${s.name.replace(/'/g,"\\'")}', '${s.performer.replace(/'/g,"\\'")}', '${album.poster_url}', ${s.id})">
+          <div class="track-num">${i + 1}</div>
+          <div class="track-info">
+            <div class="track-name"><i class="fas fa-music" style="color:var(--primary); font-size:0.7rem; margin-right:5px;"></i>${s.name}</div>
+            <div class="track-artist">${s.performer}</div>
+          </div>
+          <div class="track-meta">
+            <span class="track-rating"><i class="fas fa-star"></i> ${parseFloat(s.rating).toFixed(1)}</span>
+            <span>${parseFloat(s.length).toFixed(2)} min</span>
+            <i class="fas fa-play" style="color:var(--primary); margin-left:4px;"></i>
+          </div>
+        </div>`).join('');
+    }
+    function closeMusicAlbum() {
+      document.getElementById('musicAlbumDetail').style.display = 'none';
+      document.getElementById('musicAlbumGrid').style.display = 'grid';
+      document.getElementById('musicBackBtn').style.display = 'none';
+    }
+    function playMusicTrack(audioUrl, name, artist, posterUrl, trackId) {
+      // Highlight active row
+      document.querySelectorAll('.tracklist-row').forEach(r => r.classList.remove('playing'));
+      const row = document.getElementById(`mlTrack-${trackId}`);
+      if (row) row.classList.add('playing');
+      _miniAudio = document.getElementById('miniAudio');
+      _miniAudio.src = audioUrl;
+      _miniAudio.play().catch(e => console.warn('Audio play blocked:', e));
+      _miniPlaying = true;
+      document.getElementById('miniPlayerArt').style.backgroundImage = `url('${posterUrl}')`;
+      document.getElementById('miniPlayerTrack').innerText = name;
+      document.getElementById('miniPlayerArtist').innerText = artist;
+      document.getElementById('miniPlayIcon').className = 'fas fa-pause';
+      document.getElementById('miniPlayer').classList.add('active');
+      // Progress + time tracking
+      _miniAudio.ontimeupdate = () => {
+        const pct = _miniAudio.duration ? (_miniAudio.currentTime / _miniAudio.duration) * 100 : 0;
+        document.getElementById('miniProgress').value = pct;
+        document.getElementById('miniTimeElapsed').innerText = _fmtTime(_miniAudio.currentTime);
+        document.getElementById('miniTimeDuration').innerText = _fmtTime(_miniAudio.duration);
+      };
+      _miniAudio.onended = () => {
+        document.getElementById('miniPlayIcon').className = 'fas fa-play';
+        _miniPlaying = false;
+      };
+    }
+    // Also wire the Soundtrack tab's play icons to the mini player
+    window.playMusicTrack = playMusicTrack;
+    function toggleMiniPlay() {
+      if (!_miniAudio) return;
+      if (_miniPlaying) {
+        _miniAudio.pause();
+        _miniPlaying = false;
+        document.getElementById('miniPlayIcon').className = 'fas fa-play';
+      } else {
+        _miniAudio.play();
+        _miniPlaying = true;
+        document.getElementById('miniPlayIcon').className = 'fas fa-pause';
+      }
+    }
+    function seekAudio(val) {
+      if (!_miniAudio || !_miniAudio.duration) return;
+      _miniAudio.currentTime = (_miniAudio.duration * val) / 100;
+    }
+    function closeMiniPlayer() {
+      if (_miniAudio) { _miniAudio.pause(); _miniAudio.src = ''; }
+      _miniPlaying = false;
+      document.getElementById('miniPlayer').classList.remove('active');
+      document.querySelectorAll('.tracklist-row').forEach(r => r.classList.remove('playing'));
+    }
+    // Make hideMusicSection callable from nav/sidebar when switching back to anime
+    window.hideMusicSection = hideMusicSection;
+  </script>
+</body>
+</html> 
